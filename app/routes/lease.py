@@ -15,6 +15,7 @@ from app.services import (
     create_activation_token_hash,
     iso_z,
     now_epoch,
+    products_match,
 )
 from app.signing import AuthorizationSigner, canonical_lease
 
@@ -51,7 +52,7 @@ def renew_lease(
         raise HTTPException(status_code=403, detail="La key todavía no ha sido activada")
     if activation.subject_ip != subject_ip:
         raise HTTPException(status_code=403, detail="La activación pertenece a otra IP")
-    if license_row.product != payload.product:
+    if not products_match(license_row.product, payload.product):
         raise HTTPException(status_code=403, detail="Producto no autorizado")
 
     current_time = now_epoch()

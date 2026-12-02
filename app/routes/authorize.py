@@ -21,6 +21,7 @@ from app.services import (
     create_or_rotate_activation,
     iso_z,
     now_epoch,
+    products_match,
     register_nonce,
     resolved_reseller_name,
 )
@@ -92,7 +93,7 @@ def authorize_installation(
 
     if license_row is None:
         raise HTTPException(status_code=403, detail="La key o activación no existe")
-    if license_row.product != payload.product:
+    if not products_match(license_row.product, payload.product):
         raise HTTPException(status_code=403, detail="La autorización no corresponde a este producto")
     if license_row.status == "revoked":
         raise HTTPException(status_code=403, detail="La instalación fue revocada")
