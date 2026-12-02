@@ -9,7 +9,7 @@ def admin_headers(token: str) -> dict[str, str]:
 
 def license_payload(owner: str) -> dict:
     return {
-        "product": "hextunnel",
+        "product": "nexora-tunnel",
         "owner_telegram_id": owner,
         "owner_username": f"user-{owner}",
         "issued_by_telegram_id": owner,
@@ -51,10 +51,10 @@ def test_authorization_rejects_tampered_active_release(test_environment: dict) -
         "/api/v1/admin/releases",
         headers=admin_headers(env["admin_token"]),
         json={
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "version": "1.0.0-integrity",
-            "relative_path": "hextunnel-1.0.0.tar.gz",
-            "entrypoint": "bin/hextunnel-private-install",
+            "relative_path": "nexora-tunnel-1.0.0.tar.gz",
+            "entrypoint": "bin/nexora-tunnel-private-install",
             "activate": True,
         },
     )
@@ -67,7 +67,7 @@ def test_authorization_rejects_tampered_active_release(test_environment: dict) -
     )
     assert license_response.status_code == 201, license_response.text
 
-    package = env["settings"].release_root / "hextunnel-1.0.0.tar.gz"
+    package = env["settings"].release_root / "nexora-tunnel-1.0.0.tar.gz"
     with package.open("ab") as handle:
         handle.write(b"tampered-after-registration")
 
@@ -78,7 +78,7 @@ def test_authorization_rejects_tampered_active_release(test_environment: dict) -
             "ip": "203.0.113.10",
             "nonce": "9" * 48,
             "timestamp": int(time.time()),
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "action": "install",
         },
     )

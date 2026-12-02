@@ -16,7 +16,7 @@ El token se almacena en `/etc/ghostdeveloper-license/secrets/admin-token`. Estos
 
 ```json
 {
-  "product": "hextunnel",
+  "product": "nexora-tunnel",
   "owner_telegram_id": "123456789",
   "owner_username": "cliente",
   "expires_in_minutes": 240,
@@ -33,10 +33,10 @@ La key completa solo aparece en la respuesta de creación. La base de datos cons
 
 ```json
 {
-  "product": "hextunnel",
+  "product": "nexora-tunnel",
   "version": "1.0.0",
-  "relative_path": "hextunnel-1.0.0.tar.gz",
-  "entrypoint": "bin/hextunnel-private-install",
+  "relative_path": "nexora-tunnel-1.0.0.tar.gz",
+  "entrypoint": "bin/nexora-tunnel-private-install",
   "activate": true
 }
 ```
@@ -53,12 +53,12 @@ El paquete debe existir previamente dentro de `/var/lib/ghostdeveloper-license/r
   "ip": "203.0.113.10",
   "nonce": "48-caracteres-hex",
   "timestamp": 1785580000,
-  "product": "hextunnel",
+  "product": "nexora-tunnel",
   "action": "install"
 }
 ```
 
-La respuesta contiene la autorización firmada compatible con el bootstrap de Hex Tunnel, un enlace temporal de un solo uso y un `activation_token` para futuras renovaciones del menú.
+La respuesta contiene la autorización firmada compatible con el bootstrap de Nexora Tunnel, un enlace temporal de un solo uso y un `activation_token` para futuras renovaciones del menú.
 
 ## Renovar lease
 
@@ -68,7 +68,7 @@ La respuesta contiene la autorización firmada compatible con el bootstrap de He
 {
   "activation_token": "token-entregado-al-instalar",
   "ip": "203.0.113.10",
-  "product": "hextunnel"
+  "product": "nexora-tunnel"
 }
 ```
 

@@ -61,7 +61,7 @@ class Settings:
             public_key_file=Path(
                 os.getenv(
                     "GHOST_LICENSE_PUBLIC_KEY_FILE",
-                    "/var/www/ghostdeveloper/.well-known/hextunnel-license-public.pem",
+                    "/var/www/ghostdeveloper/.well-known/nexora-tunnel-license-public.pem",
                 )
             ),
             release_root=Path(

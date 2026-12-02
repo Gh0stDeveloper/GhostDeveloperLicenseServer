@@ -66,13 +66,13 @@ class HealthResponse(BaseModel):
 class LicenseCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    product: str = Field(default="hextunnel", pattern=PRODUCT_PATTERN)
+    product: str = Field(default="nexora-tunnel", pattern=PRODUCT_PATTERN)
     owner_telegram_id: str | None = Field(default=None, max_length=32)
     owner_username: str | None = Field(default=None, max_length=128)
     issued_by_telegram_id: str | None = Field(default=None, max_length=32)
     source_chat_id: str | None = Field(default=None, max_length=32)
     notification_chat_id: str | None = Field(default=None, max_length=32)
-    reseller_name: str = Field(default="Hex Tunnel Bot Gen", min_length=2, max_length=64)
+    reseller_name: str = Field(default="Nexora Tunnel Bot Gen", min_length=2, max_length=64)
     expires_in_minutes: int = Field(default=240, ge=1, le=525_600)
     activation_limit: int = Field(default=1, ge=1, le=100)
     metadata: dict[str, Any] = Field(default_factory=dict)
@@ -130,10 +130,10 @@ class ResetActivationRequest(BaseModel):
 class ReleaseCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    product: str = Field(default="hextunnel", pattern=PRODUCT_PATTERN)
+    product: str = Field(default="nexora-tunnel", pattern=PRODUCT_PATTERN)
     version: str = Field(pattern=VERSION_PATTERN)
     relative_path: str = Field(min_length=1, max_length=512)
-    entrypoint: str = Field(default="bin/hextunnel-private-install", min_length=1, max_length=256)
+    entrypoint: str = Field(default="bin/nexora-tunnel-private-install", min_length=1, max_length=256)
     activate: bool = True
 
     @field_validator("relative_path", "entrypoint")
@@ -169,7 +169,7 @@ class AuthorizeRequest(BaseModel):
     ip: str = Field(min_length=3, max_length=45)
     nonce: str = Field(pattern=r"^[A-Fa-f0-9]{48}$")
     timestamp: int
-    product: str = Field(default="hextunnel", pattern=PRODUCT_PATTERN)
+    product: str = Field(default="nexora-tunnel", pattern=PRODUCT_PATTERN)
     action: Literal["install", "upgrade"] = "install"
 
     @field_validator("key", mode="before")
@@ -210,7 +210,7 @@ class LeaseRequest(BaseModel):
 
     activation_token: str = Field(min_length=32, max_length=256)
     ip: str = Field(min_length=3, max_length=45)
-    product: str = Field(default="hextunnel", pattern=PRODUCT_PATTERN)
+    product: str = Field(default="nexora-tunnel", pattern=PRODUCT_PATTERN)
 
 
 class LeaseResponse(BaseModel):

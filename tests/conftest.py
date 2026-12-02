@@ -41,10 +41,10 @@ def test_environment(tmp_path: Path):
     private_path.write_bytes(private_pem)
     public_path.write_bytes(public_pem)
 
-    package_path = release_root / "hextunnel-1.0.0.tar.gz"
+    package_path = release_root / "nexora-tunnel-1.0.0.tar.gz"
     with tarfile.open(package_path, "w:gz") as archive:
         payload = b"#!/usr/bin/env bash\necho installed\n"
-        info = tarfile.TarInfo("bin/hextunnel-private-install")
+        info = tarfile.TarInfo("bin/nexora-tunnel-private-install")
         info.mode = 0o700
         info.size = len(payload)
         archive.addfile(info, io.BytesIO(payload))

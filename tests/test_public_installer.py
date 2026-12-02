@@ -20,4 +20,4 @@ def test_public_installer_supports_failed_install_recovery() -> None:
     assert '[[ "$action" == install && -s "$TOKEN_FILE" ]]' in text
     assert "request_action=upgrade" in text
     assert "Reanudando instalación con la activación existente" in text
-    assert 'export HEXTUNNEL_OPERATION="$action"' in text
+    assert 'export NEXORA_TUNNEL_OPERATION="$action"' in text

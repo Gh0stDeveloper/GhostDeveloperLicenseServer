@@ -2,11 +2,11 @@
 
 Esta guía explica cómo actualizar por separado los tres componentes de la plataforma:
 
-- **Hex Tunnel**: paquete comercial que se construye y publica desde la VPS de control.
+- **Nexora Tunnel**: paquete comercial que se construye y publica desde la VPS de control.
 - **GhostDeveloperLicenseServer**: API, licencias, descargas y operaciones.
 - **TeleBotGen**: bot de Telegram para administración y generación de licencias.
 
-> La VPS de control publica Hex Tunnel, pero no debe usarse como VPS cliente para instalar el producto completo. El cliente de Hex Tunnel debe instalarse en otra VPS compatible.
+> La VPS de control publica Nexora Tunnel, pero no debe usarse como VPS cliente para instalar el producto completo. El cliente de Nexora Tunnel debe instalarse en otra VPS compatible.
 
 ## Regla principal
 
@@ -31,41 +31,41 @@ ghostctl smoke
 
 ---
 
-## 1. Actualizar solamente Hex Tunnel
+## 1. Actualizar solamente Nexora Tunnel
 
 ### Qué hace
 
-`publish-hextunnel`:
+`publish-nexora-tunnel`:
 
-1. descarga el commit exacto del repositorio de Hex Tunnel;
+1. descarga el commit exacto del repositorio de Nexora Tunnel;
 2. ejecuta las pruebas y el gate de producción;
 3. realiza una instalación simulada mediante `DRY-RUN`;
-4. construye el archivo `hextunnel-<version>.tar.gz`;
+4. construye el archivo `nexora-tunnel-<version>.tar.gz`;
 5. calcula y valida su SHA-256;
 6. registra el paquete en LicenseServer;
 7. marca la nueva versión como activa.
 
-Este proceso **no instala Hex Tunnel en la VPS de control**, no reemplaza nginx y no modifica TeleBotGen ni LicenseServer.
+Este proceso **no instala Nexora Tunnel en la VPS de control**, no reemplaza nginx y no modifica TeleBotGen ni LicenseServer.
 
 ### Comando
 
 ```bash
-HEX_SHA="COMMIT_SHA_COMPLETO"
-HEX_VERSION="1.0.0-rc.4"
+NEXORA_SHA="COMMIT_SHA_COMPLETO"
+NEXORA_VERSION="1.0.0-rc.4"
 
-ghostctl publish-hextunnel "$HEX_SHA" "$HEX_VERSION"
+ghostctl publish-nexora-tunnel "$NEXORA_SHA" "$NEXORA_VERSION"
 ```
 
 La versión puede omitirse si el commit contiene un archivo `VERSION` correcto:
 
 ```bash
-ghostctl publish-hextunnel "COMMIT_SHA_COMPLETO"
+ghostctl publish-nexora-tunnel "COMMIT_SHA_COMPLETO"
 ```
 
 ### Validación
 
 ```bash
-ghostctl releases hextunnel
+ghostctl releases nexora-tunnel
 ghostctl smoke
 ghostctl status
 ```
@@ -73,8 +73,8 @@ ghostctl status
 La versión recién publicada debe aparecer como `ACTIVE`:
 
 ```text
-1.0.0-rc.4    ACTIVE      <sha256>    hextunnel-1.0.0-rc.4.tar.gz
-1.0.0-rc.3    inactive    <sha256>    hextunnel-1.0.0-rc.3.tar.gz
+1.0.0-rc.4    ACTIVE      <sha256>    nexora-tunnel-1.0.0-rc.4.tar.gz
+1.0.0-rc.3    inactive    <sha256>    nexora-tunnel-1.0.0-rc.3.tar.gz
 ```
 
 ### Volver a una release anterior
@@ -82,8 +82,8 @@ La versión recién publicada debe aparecer como `ACTIVE`:
 No es necesario recompilar. Activa una versión ya registrada:
 
 ```bash
-ghostctl activate hextunnel 1.0.0-rc.3
-ghostctl releases hextunnel
+ghostctl activate nexora-tunnel 1.0.0-rc.3
+ghostctl releases nexora-tunnel
 ```
 
 Esto cambia el paquete que entrega LicenseServer. No desinstala ni modifica clientes que ya tengan otra versión instalada.
@@ -218,14 +218,14 @@ El despliegue también conserva respaldos recientes en `/var/backups/telebotgen`
 Cuando los tres proyectos deben avanzar juntos:
 
 ```bash
-HEX_SHA="COMMIT_HEX_COMPLETO"
-HEX_VERSION="1.0.0-rc.4"
+NEXORA_SHA="COMMIT_NEXORA_COMPLETO"
+NEXORA_VERSION="1.0.0-rc.4"
 SERVER_SHA="COMMIT_LICENSESERVER_COMPLETO"
 BOT_SHA="COMMIT_TELEBOTGEN_COMPLETO"
 
 ghostctl release-all \
-  "$HEX_SHA" \
-  "$HEX_VERSION" \
+  "$NEXORA_SHA" \
+  "$NEXORA_VERSION" \
   "$SERVER_SHA" \
   "$BOT_SHA"
 ```
@@ -233,7 +233,7 @@ ghostctl release-all \
 Orden ejecutado:
 
 1. LicenseServer;
-2. publicación de Hex Tunnel;
+2. publicación de Nexora Tunnel;
 3. TeleBotGen;
 4. smoke test;
 5. estado general.
@@ -246,13 +246,13 @@ Cuando solo cambió un componente, no debe usarse `release-all`; usa su comando 
 
 | Objetivo | Comando |
 |---|---|
-| Publicar una nueva versión de Hex Tunnel | `ghostctl publish-hextunnel COMMIT VERSION` |
-| Ver releases de Hex Tunnel | `ghostctl releases hextunnel` |
-| Activar una release anterior de Hex Tunnel | `ghostctl activate hextunnel VERSION` |
+| Publicar una nueva versión de Nexora Tunnel | `ghostctl publish-nexora-tunnel COMMIT VERSION` |
+| Ver releases de Nexora Tunnel | `ghostctl releases nexora-tunnel` |
+| Activar una release anterior de Nexora Tunnel | `ghostctl activate nexora-tunnel VERSION` |
 | Actualizar LicenseServer | `ghostctl deploy-server COMMIT` |
 | Rollback de LicenseServer | `ghostctl rollback-server` |
 | Actualizar TeleBotGen | `ghostctl deploy-bot COMMIT` |
-| Actualizar los tres componentes | `ghostctl release-all HEX_COMMIT VERSION SERVER_COMMIT BOT_COMMIT` |
+| Actualizar los tres componentes | `ghostctl release-all NEXORA_COMMIT VERSION SERVER_COMMIT BOT_COMMIT` |
 | Estado general | `ghostctl status` |
 | Pruebas públicas y locales | `ghostctl smoke` |
 
@@ -295,15 +295,15 @@ journalctl -u telebotgen.service -n 150 --no-pager
 systemctl cat telebotgen.service
 ```
 
-### Publicación de Hex Tunnel
+### Publicación de Nexora Tunnel
 
 ```bash
 set +e
-ghostctl publish-hextunnel "COMMIT_SHA_COMPLETO" "VERSION" \
-  2>&1 | tee /root/hextunnel-publish.log
+ghostctl publish-nexora-tunnel "COMMIT_SHA_COMPLETO" "VERSION" \
+  2>&1 | tee /root/nexora-tunnel-publish.log
 rc=${PIPESTATUS[0]}
 echo "RC=$rc"
-tail -n 150 /root/hextunnel-publish.log
+tail -n 150 /root/nexora-tunnel-publish.log
 ```
 
 No volver a ejecutar repetidamente un despliegue fallido sin conservar el log y entender primero la causa.

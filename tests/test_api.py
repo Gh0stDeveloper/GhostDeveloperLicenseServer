@@ -19,10 +19,10 @@ def register_release(env: dict) -> dict:
         "/api/v1/admin/releases",
         headers=admin_headers(env["admin_token"]),
         json={
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "version": "1.0.0",
-            "relative_path": "hextunnel-1.0.0.tar.gz",
-            "entrypoint": "bin/hextunnel-private-install",
+            "relative_path": "nexora-tunnel-1.0.0.tar.gz",
+            "entrypoint": "bin/nexora-tunnel-private-install",
             "activate": True,
         },
     )
@@ -32,7 +32,7 @@ def register_release(env: dict) -> dict:
 
 def create_license(env: dict, **overrides) -> dict:
     payload = {
-        "product": "hextunnel",
+        "product": "nexora-tunnel",
         "owner_telegram_id": "123456789",
         "owner_username": "cliente",
         "issued_by_telegram_id": "987654321",
@@ -60,7 +60,7 @@ def authorize(env: dict, key: str, nonce: str = "a" * 48) -> dict:
             "ip": "203.0.113.10",
             "nonce": nonce,
             "timestamp": int(time.time()),
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "action": "install",
         },
     )
@@ -149,7 +149,7 @@ def test_license_authorization_signature_download_lease_and_event(test_environme
         json={
             "activation_token": authorization["activation_token"],
             "ip": "203.0.113.10",
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
         },
     )
     assert lease.status_code == 200, lease.text
@@ -183,7 +183,7 @@ def test_nonce_replay_key_reuse_and_revocation(test_environment: dict) -> None:
             "ip": "203.0.113.10",
             "nonce": nonce,
             "timestamp": int(time.time()),
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "action": "install",
         },
     )
@@ -196,7 +196,7 @@ def test_nonce_replay_key_reuse_and_revocation(test_environment: dict) -> None:
             "ip": "198.51.100.25",
             "nonce": "c" * 48,
             "timestamp": int(time.time()),
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "action": "install",
         },
     )
@@ -218,7 +218,7 @@ def test_rejects_stale_timestamp_and_unsafe_release_path(test_environment: dict)
         "/api/v1/admin/releases",
         headers=admin_headers(env["admin_token"]),
         json={
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "version": "1.0.0",
             "relative_path": "../secret.tar.gz",
         },
@@ -234,7 +234,7 @@ def test_rejects_stale_timestamp_and_unsafe_release_path(test_environment: dict)
             "ip": "203.0.113.10",
             "nonce": "d" * 48,
             "timestamp": int(time.time()) - 3600,
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "action": "install",
         },
     )
@@ -262,7 +262,7 @@ def test_reset_activation_allows_reactivation_before_key_deadline(test_environme
             "ip": "198.51.100.25",
             "nonce": "f" * 48,
             "timestamp": int(time.time()),
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "action": "install",
         },
     )

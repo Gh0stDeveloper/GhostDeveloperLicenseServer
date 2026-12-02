@@ -13,7 +13,7 @@ def test_reseller_name_is_normalized_and_control_characters_are_rejected(
         "/api/v1/admin/licenses",
         headers=admin_headers(env["admin_token"]),
         json={
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "issued_by_telegram_id": "100",
             "reseller_name": "  Reseller   Norte  ",
             "expires_in_minutes": 60,
@@ -27,7 +27,7 @@ def test_reseller_name_is_normalized_and_control_characters_are_rejected(
             "/api/v1/admin/licenses",
             headers=admin_headers(env["admin_token"]),
             json={
-                "product": "hextunnel",
+                "product": "nexora-tunnel",
                 "issued_by_telegram_id": "100",
                 "reseller_name": unsafe,
                 "expires_in_minutes": 60,

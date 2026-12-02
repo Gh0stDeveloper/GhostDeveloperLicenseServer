@@ -2,7 +2,7 @@
 
 ### Licensing, activation and secure distribution backend
 
-This repository contains a FastAPI-based licensing service developed for self-hosted deployment and controlled distribution of Hex Tunnel-related software.
+This repository contains a FastAPI-based licensing service developed for self-hosted deployment and controlled distribution of Nexora Tunnel-related software.
 
 ## Features
 
@@ -28,7 +28,7 @@ This is a self-hosted backend, not a publicly available license service. Review 
 
 ## Related projects
 
-- [Hex Tunnel](https://github.com/Gh0stDeveloper/Porno-OS)
+- [Nexora Tunnel](https://github.com/Gh0stDeveloper/Nexora-Tunnel)
 - [TeleBotGen](https://github.com/Gh0stDeveloper/TeleBotGen)
 
 ---

@@ -17,10 +17,10 @@ def test_upgrade_and_lease_survive_key_expiry(test_environment: dict) -> None:
         "/api/v1/admin/releases",
         headers=admin_headers(env["admin_token"]),
         json={
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "version": "1.0.1",
-            "relative_path": "hextunnel-1.0.0.tar.gz",
-            "entrypoint": "bin/hextunnel-private-install",
+            "relative_path": "nexora-tunnel-1.0.0.tar.gz",
+            "entrypoint": "bin/nexora-tunnel-private-install",
             "activate": True,
         },
     )
@@ -30,7 +30,7 @@ def test_upgrade_and_lease_survive_key_expiry(test_environment: dict) -> None:
         "/api/v1/admin/licenses",
         headers=admin_headers(env["admin_token"]),
         json={
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "owner_telegram_id": "123456789",
             "issued_by_telegram_id": "123456789",
             "reseller_name": "Mi Reseller",
@@ -48,7 +48,7 @@ def test_upgrade_and_lease_survive_key_expiry(test_environment: dict) -> None:
             "ip": "203.0.113.10",
             "nonce": "1" * 48,
             "timestamp": int(time.time()),
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "action": "install",
         },
     )
@@ -71,7 +71,7 @@ def test_upgrade_and_lease_survive_key_expiry(test_environment: dict) -> None:
             "ip": "203.0.113.10",
             "nonce": "2" * 48,
             "timestamp": int(time.time()),
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
             "action": "upgrade",
         },
     )
@@ -89,7 +89,7 @@ def test_upgrade_and_lease_survive_key_expiry(test_environment: dict) -> None:
         json={
             "activation_token": payload["activation_token"],
             "ip": "203.0.113.10",
-            "product": "hextunnel",
+            "product": "nexora-tunnel",
         },
     )
     assert lease.status_code == 200, lease.text

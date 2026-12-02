@@ -17,7 +17,7 @@ def request_with_key(key: str) -> AuthorizeRequest:
         ip="203.0.113.10",
         nonce="a" * 48,
         timestamp=int(time.time()),
-        product="hextunnel",
+        product="nexora-tunnel",
         action="install",
     )
 
@@ -45,7 +45,7 @@ def test_authorize_request_normalizes_copied_key(copied_key: str) -> None:
     [
         "HT-A166-CB37-0FC1-9DBA-AC7D",
         "HT-A166-CB37-0FC1-9DBA-AC7D-EBAZ",
-        "NOT-A-HEX-TUNNEL-KEY",
+        "NOT-A-NEXORA-TUNNEL-KEY",
         "",
     ],
 )

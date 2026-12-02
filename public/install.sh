@@ -2,16 +2,16 @@
 set -Eeuo pipefail
 umask 077
 
-PRODUCT="hextunnel"
+PRODUCT="nexora-tunnel"
 AUTH_ENDPOINT="https://ghostdeveloperkeys.duckdns.org/api/v1/install/authorize"
-PUBLIC_KEY_URL="https://ghostdeveloperkeys.duckdns.org/.well-known/hextunnel-license-public.pem"
+PUBLIC_KEY_URL="https://ghostdeveloperkeys.duckdns.org/.well-known/nexora-tunnel-license-public.pem"
 PUBLIC_KEY_SHA256="804f9b029d39dd9c9ba4246bcecf3cd9963a5555491f7da8dfc3cc6d24f6ec3e"
-STATE_DIR="/etc/hextunnel"
+STATE_DIR="/etc/nexora-tunnel"
 LEGACY_KEY_FILE="$STATE_DIR/license.key"
 TOKEN_FILE="$STATE_DIR/activation.token"
 STATE_FILE="$STATE_DIR/license-state.env"
 PUBLIC_KEY_FILE="$STATE_DIR/license-public.pem"
-LOCK_FILE="/run/lock/hextunnel-bootstrap.lock"
+LOCK_FILE="/run/lock/nexora-tunnel-bootstrap.lock"
 
 fail(){ printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 require_root(){ [[ "${EUID:-$(id -u)}" -eq 0 ]] || fail "Ejecuta el instalador mediante sudo."; }
@@ -63,27 +63,27 @@ normalize_install_key(){
 }
 
 read_install_key(){
-  local key="${HEXTUNNEL_LICENSE_KEY:-}" confirmation=''
+  local key="${NEXORA_TUNNEL_LICENSE_KEY:-}" confirmation=''
   while true; do
     if [[ -z "$key" ]]; then
       [[ -r /dev/tty && -w /dev/tty ]] \
-        || fail "No existe una terminal interactiva para pegar la key. Ejecuta el archivo descargado directamente o define HEXTUNNEL_LICENSE_KEY."
-      printf '\nPega la KEY de Hex Tunnel y presiona Enter:\n> ' > /dev/tty
+        || fail "No existe una terminal interactiva para pegar la key. Ejecuta el archivo descargado directamente o define NEXORA_TUNNEL_LICENSE_KEY."
+      printf '\nPega la KEY de Nexora Tunnel y presiona Enter:\n> ' > /dev/tty
       IFS= read -r key < /dev/tty \
         || fail "No se pudo leer la key desde la terminal."
     fi
 
     key="$(normalize_install_key "$key")"
     if [[ ! "$key" =~ ^HT-[A-Z0-9]{4}(-[A-Z0-9]{4}){5}$ ]]; then
-      if [[ -n "${HEXTUNNEL_LICENSE_KEY:-}" ]]; then
-        fail "HEXTUNNEL_LICENSE_KEY no tiene el formato HT-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX."
+      if [[ -n "${NEXORA_TUNNEL_LICENSE_KEY:-}" ]]; then
+        fail "NEXORA_TUNNEL_LICENSE_KEY no tiene el formato HT-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX."
       fi
       printf 'Formato inválido. Usa HT-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX. Intenta nuevamente.\n' > /dev/tty
       key=''
       continue
     fi
 
-    if [[ -n "${HEXTUNNEL_LICENSE_KEY:-}" ]]; then
+    if [[ -n "${NEXORA_TUNNEL_LICENSE_KEY:-}" ]]; then
       printf '%s' "$key"
       return 0
     fi
@@ -138,15 +138,15 @@ persist_authorization_state(){
   work="$(mktemp -d "$STATE_DIR/.authorization.XXXXXX")"
   printf '%s\n' "$activation_token" > "$work/activation.token"
   cat > "$work/license-state.env" <<EOF
-HEXTUNNEL_KEY_EXPIRES_AT=$(printf '%q' "$key_expires_at")
-HEXTUNNEL_ACTIVATED_AT=$(printf '%q' "$activated_at")
-HEXTUNNEL_INSTALLATION_PERMANENT=1
-HEXTUNNEL_RESELLER=$(printf '%q' "$reseller_name")
-HEXTUNNEL_LEASE_EXPIRES_AT=$(printf '%q' "$lease_expires_at")
-HEXTUNNEL_LICENSE_SUBJECT=$(printf '%q' "$subject")
-HEXTUNNEL_INSTALLED_VERSION=$(printf '%q' "$version")
-HEXTUNNEL_LAST_OPERATION=$(printf '%q' "$action")
-HEXTUNNEL_UPDATED_AT=$(printf '%q' "$(date -u +%Y-%m-%dT%H:%M:%SZ)")
+NEXORA_TUNNEL_KEY_EXPIRES_AT=$(printf '%q' "$key_expires_at")
+NEXORA_TUNNEL_ACTIVATED_AT=$(printf '%q' "$activated_at")
+NEXORA_TUNNEL_INSTALLATION_PERMANENT=1
+NEXORA_TUNNEL_RESELLER=$(printf '%q' "$reseller_name")
+NEXORA_TUNNEL_LEASE_EXPIRES_AT=$(printf '%q' "$lease_expires_at")
+NEXORA_TUNNEL_LICENSE_SUBJECT=$(printf '%q' "$subject")
+NEXORA_TUNNEL_INSTALLED_VERSION=$(printf '%q' "$version")
+NEXORA_TUNNEL_LAST_OPERATION=$(printf '%q' "$action")
+NEXORA_TUNNEL_UPDATED_AT=$(printf '%q' "$(date -u +%Y-%m-%dT%H:%M:%SZ)")
 EOF
   install -m 600 "$public_key" "$work/license-public.pem"
   chmod 600 "$work/activation.token" "$work/license-state.env"
@@ -170,8 +170,8 @@ main(){
   case "$action" in
     install|upgrade) ;;
     status)
-      [[ -x /usr/local/bin/hextunnel-license ]] || fail "Hex Tunnel no está instalado."
-      exec /usr/local/bin/hextunnel-license status
+      [[ -x /usr/local/bin/nexora-tunnel-license ]] || fail "Nexora Tunnel no está instalado."
+      exec /usr/local/bin/nexora-tunnel-license status
       ;;
     *) fail "Uso: install.sh [install|upgrade|status]" ;;
   esac
@@ -183,7 +183,7 @@ main(){
   flock -n 9 || fail "Ya existe otra instalación o actualización en curso."
   validate_platform
 
-  tmp="$(mktemp -d /tmp/hextunnel-public.XXXXXX)"
+  tmp="$(mktemp -d /tmp/nexora-tunnel-public.XXXXXX)"
   trap 'rm -rf "${tmp:-}"' EXIT
   chmod 700 "$tmp"
   request_file="$tmp/authorization-request.json"
@@ -205,7 +205,7 @@ main(){
   else
     activation_credential="$(read_activation_token)"
   fi
-  unset HEXTUNNEL_LICENSE_KEY
+  unset NEXORA_TUNNEL_LICENSE_KEY
 
   ip="$(curl -4fsS --retry 2 --connect-timeout 8 --max-time 15 https://api.ipify.org)" \
     || fail "No se pudo detectar la IP pública."
@@ -215,13 +215,13 @@ main(){
     jq -n \
       --arg key "$key" --arg ip "$ip" --arg nonce "$nonce" --arg action "$request_action" \
       --argjson timestamp "$timestamp" \
-      '{key:$key,ip:$ip,nonce:$nonce,timestamp:$timestamp,product:"hextunnel",action:$action}' \
+      '{key:$key,ip:$ip,nonce:$nonce,timestamp:$timestamp,product:"nexora-tunnel",action:$action}' \
       > "$request_file"
   else
     jq -n \
       --arg activation_token "$activation_credential" --arg ip "$ip" \
       --arg nonce "$nonce" --arg action "$request_action" --argjson timestamp "$timestamp" \
-      '{activation_token:$activation_token,ip:$ip,nonce:$nonce,timestamp:$timestamp,product:"hextunnel",action:$action}' \
+      '{activation_token:$activation_token,ip:$ip,nonce:$nonce,timestamp:$timestamp,product:"nexora-tunnel",action:$action}' \
       > "$request_file"
   fi
   unset key activation_credential
@@ -252,7 +252,7 @@ main(){
   key_expires_at="$(jq -r '.key_expires_at // .expires_at // empty' <<< "$response")"
   activated_at="$(jq -r '.activated_at // empty' <<< "$response")"
   installation_permanent="$(jq -r '.installation_permanent // false' <<< "$response")"
-  reseller_name="$(jq -r '.reseller_name // "Hex Tunnel Bot Gen"' <<< "$response")"
+  reseller_name="$(jq -r '.reseller_name // "Nexora Tunnel Bot Gen"' <<< "$response")"
   download_expires_at="$(jq -r '.download_expires_at // empty' <<< "$response")"
   response_nonce="$(jq -r '.nonce // empty' <<< "$response")"
   subject="$(jq -r '.subject // empty' <<< "$response")"
@@ -292,7 +292,7 @@ main(){
   openssl dgst -sha256 -verify "$public_key" -signature "$signature_file" "$payload" >/dev/null \
     || fail "Firma RSA inválida."
 
-  printf 'Descargando Hex Tunnel %s...\n' "$version"
+  printf 'Descargando Nexora Tunnel %s...\n' "$version"
   curl -fsSL --retry 3 --connect-timeout 10 --max-time 300 \
     "$download_url" -o "$archive" || fail "No se pudo descargar el paquete autorizado."
   printf '%s  %s\n' "${package_sha256,,}" "$archive" | sha256sum -c - >/dev/null \
@@ -321,16 +321,16 @@ main(){
     authorization_persisted=1
   fi
 
-  export HEXTUNNEL_LICENSE_PREVALIDATED=1
-  export HEXTUNNEL_KEY_EXPIRES_AT="$key_expires_at"
-  export HEXTUNNEL_ACTIVATED_AT="$activated_at"
-  export HEXTUNNEL_INSTALLATION_PERMANENT=1
-  export HEXTUNNEL_RESELLER="$reseller_name"
-  export HEXTUNNEL_LICENSE_SUBJECT="$subject"
-  export HEXTUNNEL_PRIVATE_PACKAGE_ROOT="$package_root"
-  export HEXTUNNEL_TARGET_VERSION="$version"
-  export HEXTUNNEL_OPERATION="$action"
-  export HEXTUNNEL_NO_REBOOT="${HEXTUNNEL_NO_REBOOT:-1}"
+  export NEXORA_TUNNEL_LICENSE_PREVALIDATED=1
+  export NEXORA_TUNNEL_KEY_EXPIRES_AT="$key_expires_at"
+  export NEXORA_TUNNEL_ACTIVATED_AT="$activated_at"
+  export NEXORA_TUNNEL_INSTALLATION_PERMANENT=1
+  export NEXORA_TUNNEL_RESELLER="$reseller_name"
+  export NEXORA_TUNNEL_LICENSE_SUBJECT="$subject"
+  export NEXORA_TUNNEL_PRIVATE_PACKAGE_ROOT="$package_root"
+  export NEXORA_TUNNEL_TARGET_VERSION="$version"
+  export NEXORA_TUNNEL_OPERATION="$action"
+  export NEXORA_TUNNEL_NO_REBOOT="${NEXORA_TUNNEL_NO_REBOOT:-1}"
 
   set +e
   bash "$entrypoint_file" "${@:2}"

@@ -76,7 +76,7 @@ class ActivationEvent(Base):
     notification_chat_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     source_chat_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     issued_by_telegram_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    reseller_name: Mapped[str] = mapped_column(String(128), default="Hex Tunnel Bot Gen")
+    reseller_name: Mapped[str] = mapped_column(String(128), default="Nexora Tunnel Bot Gen")
     delivered_at: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
 
 

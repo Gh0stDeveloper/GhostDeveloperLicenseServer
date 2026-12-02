@@ -1,0 +1,3 @@
+{
+  "tests/test_api.py::test_health_and_admin_authentication": true
+}

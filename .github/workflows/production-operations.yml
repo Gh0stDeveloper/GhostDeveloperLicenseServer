@@ -13,14 +13,14 @@ on:
           - smoke
           - deploy-server
           - deploy-bot
-          - publish-hextunnel
+          - publish-nexora-tunnel
           - release-all
           - rollback-server
-      hextunnel_commit:
-        description: Commit SHA completo de Hex Tunnel
+      nexora_tunnel_commit:
+        description: Commit SHA completo de Nexora Tunnel
         required: false
         type: string
-      hextunnel_version:
+      nexora_tunnel_version:
         description: Versión opcional; vacío usa VERSION del commit
         required: false
         type: string
@@ -57,19 +57,19 @@ jobs:
         shell: bash
         env:
           ACTION: ${{ inputs.action }}
-          HEX_COMMIT: ${{ inputs.hextunnel_commit }}
-          HEX_VERSION: ${{ inputs.hextunnel_version }}
+          NEXORA_COMMIT: ${{ inputs.nexora_tunnel_commit }}
+          NEXORA_VERSION: ${{ inputs.nexora_tunnel_version }}
           SERVER_REF: ${{ inputs.server_ref }}
           BOT_REF: ${{ inputs.bot_ref }}
         run: |
           set -Eeuo pipefail
           [[ "$SERVER_REF" =~ ^[A-Za-z0-9._/-]+$ && "$SERVER_REF" != *..* && "$SERVER_REF" != /* ]]
           [[ "$BOT_REF" =~ ^[A-Za-z0-9._/-]+$ && "$BOT_REF" != *..* && "$BOT_REF" != /* ]]
-          [[ -z "$HEX_VERSION" || "$HEX_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          [[ -z "$NEXORA_VERSION" || "$NEXORA_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
           case "$ACTION" in
-            publish-hextunnel|release-all)
-              [[ "$HEX_COMMIT" =~ ^[0-9a-fA-F]{40}$ ]] || {
-                echo 'hextunnel_commit es obligatorio para esta operación.' >&2
+            publish-nexora-tunnel|release-all)
+              [[ "$NEXORA_COMMIT" =~ ^[0-9a-fA-F]{40}$ ]] || {
+                echo 'nexora_tunnel_commit es obligatorio para esta operación.' >&2
                 exit 1
               }
               ;;
@@ -100,8 +100,8 @@ jobs:
           VPS_USER: ${{ secrets.GHOST_VPS_USER }}
           VPS_PORT: ${{ secrets.GHOST_VPS_PORT || '22' }}
           ACTION: ${{ inputs.action }}
-          HEX_COMMIT: ${{ inputs.hextunnel_commit }}
-          HEX_VERSION: ${{ inputs.hextunnel_version }}
+          NEXORA_COMMIT: ${{ inputs.nexora_tunnel_commit }}
+          NEXORA_VERSION: ${{ inputs.nexora_tunnel_version }}
           BOT_REF: ${{ inputs.bot_ref }}
         run: |
           set -Eeuo pipefail
@@ -141,13 +141,13 @@ jobs:
               remote_ghostctl "deploy-bot '$BOT_REF'"
               remote_ghostctl status
               ;;
-            publish-hextunnel)
-              remote_ghostctl "publish-hextunnel '$HEX_COMMIT' '$HEX_VERSION'"
+            publish-nexora-tunnel)
+              remote_ghostctl "publish-nexora-tunnel '$NEXORA_COMMIT' '$NEXORA_VERSION'"
               remote_ghostctl smoke
               ;;
             release-all)
               deploy_server_checkout
-              remote_ghostctl "publish-hextunnel '$HEX_COMMIT' '$HEX_VERSION'"
+              remote_ghostctl "publish-nexora-tunnel '$NEXORA_COMMIT' '$NEXORA_VERSION'"
               remote_ghostctl "deploy-bot '$BOT_REF'"
               remote_ghostctl smoke
               remote_ghostctl status

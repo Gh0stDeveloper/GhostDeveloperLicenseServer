@@ -10,7 +10,7 @@ router = APIRouter(tags=["public-key"])
 
 
 @router.get(
-    "/.well-known/hextunnel-license-public.pem",
+    "/.well-known/nexora-tunnel-license-public.pem",
     response_class=FileResponse,
     include_in_schema=False,
 )

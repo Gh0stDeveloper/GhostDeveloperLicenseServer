@@ -12,8 +12,8 @@ usage() {
 
 SOURCE_FILE="$(readlink -f "$1")"
 VERSION="$2"
-PRODUCT="${3:-hextunnel}"
-ENTRYPOINT="${4:-bin/hextunnel-private-install}"
+PRODUCT="${3:-nexora-tunnel}"
+ENTRYPOINT="${4:-bin/nexora-tunnel-private-install}"
 RELEASE_ROOT=/var/lib/ghostdeveloper-license/releases
 ADMIN_TOKEN_FILE=/etc/ghostdeveloper-license/secrets/admin-token
 API_BASE="${GHOST_LICENSE_ADMIN_API_BASE:-http://127.0.0.1:8080}"

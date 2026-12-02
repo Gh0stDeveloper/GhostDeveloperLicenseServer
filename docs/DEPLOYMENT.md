@@ -40,7 +40,7 @@ Sigue `nginx/README.md`. Los endpoints administrativos deben permanecer limitado
 ## Registrar el primer paquete
 
 ```bash
-sudo scripts/register-release.sh /ruta/hextunnel-1.0.0.tar.gz 1.0.0
+sudo scripts/register-release.sh /ruta/nexora-tunnel-1.0.0.tar.gz 1.0.0
 ```
 
 ## Crear una licencia manual de prueba

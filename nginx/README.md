@@ -4,11 +4,13 @@ La API escucha únicamente en `127.0.0.1:8080`. Nginx publica los endpoints perm
 
 ## Dominio público del instalador
 
-Dentro del bloque HTTPS de `ghostdeveloper.duckdns.org`, conserva la página y `install.sh`, y añade el contenido de `public-installer-location.conf`.
+Dentro del bloque HTTPS de `ghostdeveloper.duckdns.org`, conserva `install.sh` y añade el contenido de `public-installer-location.conf`.
+
+La página pública fue eliminada (decisión de Pedro, 2026-12-02): `/` no
+sirve ninguna página y debe devolver 404.
 
 Este dominio publica:
 
-- `/` para la página pública;
 - `/install.sh` para el bootstrap;
 - `/i/<token>` para los enlaces temporales generados por TeleBotGen.
 

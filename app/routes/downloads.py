@@ -81,6 +81,6 @@ def download_release(
     return FileResponse(
         path=package,
         media_type="application/gzip",
-        filename=f"hextunnel-{release.version}.tar.gz",
+        filename=f"nexora-tunnel-{release.version}.tar.gz",
         headers={"Cache-Control": "no-store, private"},
     )

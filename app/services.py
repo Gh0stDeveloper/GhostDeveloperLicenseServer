@@ -28,40 +28,12 @@ from app.models import (
 from app.schemas import LicenseResponse, ReleaseResponse
 from app.security import AppSecrets, generate_license_key, generate_url_token, hmac_digest
 
-DEFAULT_RESELLER_NAME = "Hex Tunnel Bot Gen"
+DEFAULT_RESELLER_NAME = "Nexora Tunnel Bot Gen"
 
-# Alias de producto durante la transición Hex Tunnel -> Nexora Tunnel
-# (decisión de Pedro, 2026-12-02): el panel activo en la VPS es la versión
-# 1.1.0 y manda `hextunnel`, mientras el cliente nuevo (1.2.0) manda
-# `nexora-tunnel`. Ambos valores designan el mismo producto y deben
-# aceptarse indistintamente hasta que el cliente viejo deje de usarse.
-# Cualquier otro valor sigue rechazado. Este diccionario es la ÚNICA
-# fuente de verdad del alias: alias -> valor canónico (el histórico).
-PRODUCT_ALIASES: dict[str, str] = {"nexora-tunnel": "hextunnel"}
-
-
-def canonical_product(product: str) -> str:
-    """Nombre canónico de un producto: todos sus alias colapsan al valor
-    histórico (`hextunnel`). Un producto sin alias se devuelve tal cual."""
-    return PRODUCT_ALIASES.get(product, product)
-
-
-def products_match(stored_product: str, requested_product: str) -> bool:
-    """True si el producto pedido por el cliente corresponde a la licencia
-    guardada, teniendo en cuenta los alias. Cualquier otro valor distinto
-    del canónico sigue sin coincidir."""
-    return canonical_product(stored_product) == canonical_product(requested_product)
-
-
-def product_alias_group(product: str) -> set[str]:
-    """Todos los valores que designan el mismo producto que `product`
-    (el propio valor más sus alias, en ambos sentidos). Se usa para
-    resolver la release activa: un cliente `nexora-tunnel` resuelve la
-    release registrada bajo `hextunnel`, y viceversa."""
-    canonical = canonical_product(product)
-    return {canonical} | {
-        alias for alias, target in PRODUCT_ALIASES.items() if target == canonical
-    }
+# Producto único: `nexora-tunnel`. No hay alias ni compatibilidad con
+# valores históricos (decisión de Pedro, 2026-12-02): el producto se
+# compara por igualdad exacta en lease y authorize, y la release activa
+# se resuelve solo bajo ese mismo valor.
 
 
 def now_epoch() -> int:
@@ -287,13 +259,11 @@ def register_nonce(
 
 
 def active_release(session: Session, product: str) -> Release:
-    # La release se resuelve por grupo de alias, no por igualdad exacta:
-    # un cliente `nexora-tunnel` debe encontrar la release activa
-    # registrada bajo `hextunnel` (no hay procedimiento para registrar una
-    # release bajo un producto distinto, ni una release `nexora-tunnel`).
+    # La release se resuelve por igualdad exacta de producto: no hay
+    # grupo de alias; una release registrada bajo otro valor no se usa.
     release = session.scalar(
         select(Release)
-        .where(Release.product.in_(product_alias_group(product)), Release.active.is_(True))
+        .where(Release.product == product, Release.active.is_(True))
         .order_by(Release.created_at.desc())
     )
     if release is None:

@@ -8,7 +8,7 @@ SERVER_REPOSITORY="${GHOSTCTL_SERVER_REPOSITORY:-Gh0stDeveloper/GhostDeveloperLi
 SERVER_REF="${GHOSTCTL_SERVER_REF:-agent/public-bootstrap-web}"
 BOT_REPOSITORY="${GHOSTCTL_BOT_REPOSITORY:-Gh0stDeveloper/TeleBotGen}"
 BOT_REF="${GHOSTCTL_BOT_REF:-feat/hextunnel-license-integration}"
-HEX_REPOSITORY="${GHOSTCTL_HEX_REPOSITORY:-Gh0stDeveloper/Porno-OS}"
+NEXORA_REPOSITORY="${GHOSTCTL_NEXORA_REPOSITORY:-Gh0stDeveloper/Nexora-Tunnel}"
 GITHUB_TOKEN_FILE="${GHOSTCTL_GITHUB_TOKEN_FILE:-/etc/ghostdeveloper-license/secrets/github-token}"
 LOCK_FILE=/run/lock/ghostdeveloper-operations.lock
 
@@ -29,7 +29,7 @@ Uso:
   ghostctl deploy-server [ref]
   ghostctl rollback-server
   ghostctl deploy-bot [ref]
-  ghostctl publish-hextunnel <commit_sha> [version]
+  ghostctl publish-nexora-tunnel <commit_sha> [version]
   ghostctl release-all <commit_sha> [version] [server_ref] [bot_ref]
 EOF
 }
@@ -73,8 +73,8 @@ status_command() {
   done
   printf '\n=== API ===\n'
   curl -fsS "$API_BASE/health" | jq .
-  printf '\n=== Hex Tunnel activo ===\n'
-  api_request GET '/api/v1/admin/releases?product=hextunnel' \
+  printf '\n=== Nexora Tunnel activo ===\n'
+  api_request GET '/api/v1/admin/releases?product=nexora-tunnel' \
     | jq '[.[] | select(.active == true)] | first // {active:false}'
   printf '\n=== Despliegues ===\n'
   printf 'Actual:  %s\n' "$(readlink -f /opt/ghostdeveloper-license-server/current 2>/dev/null || printf desconocido)"
@@ -97,9 +97,9 @@ smoke_command() {
       failed=1
     fi
   done
-  printf 'Página: '
-  curl -fsSI --connect-timeout 5 --max-time 15 https://ghostdeveloper.duckdns.org/ \
-    | head -n1 | grep -Eq ' 2[0-9]{2} ' && echo OK || { echo ERROR; failed=1; }
+  printf 'Página eliminada (404 esperado): '
+  curl -sSI --connect-timeout 5 --max-time 15 https://ghostdeveloper.duckdns.org/ \
+    | head -n1 | grep -Eq ' 404 ' && echo OK || { echo ERROR; failed=1; }
   printf 'Bootstrap AMD64/ARM64: '
   curl -fsS --connect-timeout 5 --max-time 20 https://ghostdeveloper.duckdns.org/install.sh \
     | grep -Fq 'amd64|x86_64|arm64|aarch64' \
@@ -108,7 +108,7 @@ smoke_command() {
 }
 
 releases_command() {
-  api_request GET "/api/v1/admin/releases?product=${1:-hextunnel}" \
+  api_request GET "/api/v1/admin/releases?product=${1:-nexora-tunnel}" \
     | jq -r '.[] | "\(.version)\t\(if .active then "ACTIVE" else "inactive" end)\t\(.sha256)\t\(.relative_path)"'
 }
 
@@ -128,7 +128,7 @@ create_key_command() {
   [[ -z "$telegram_id" || "$telegram_id" =~ ^[0-9]+$ ]] || fail 'telegram_id inválido.'
   payload="$(jq -n --arg telegram_id "$telegram_id" --arg username "$username" \
     --argjson minutes "$minutes" \
-    '{product:"hextunnel",owner_telegram_id:(if ($telegram_id|length)>0 then $telegram_id else null end),owner_username:(if ($username|length)>0 then $username else null end),expires_in_minutes:$minutes,activation_limit:1,metadata:{channel:"ghostctl"}}')"
+    '{product:"nexora-tunnel",owner_telegram_id:(if ($telegram_id|length)>0 then $telegram_id else null end),owner_username:(if ($username|length)>0 then $username else null end),expires_in_minutes:$minutes,activation_limit:1,metadata:{channel:"ghostctl"}}')"
   api_request POST '/api/v1/admin/licenses' "$payload" | jq .
 }
 
@@ -195,14 +195,14 @@ deploy_bot_command() {
   rm -rf "$work"
 }
 
-publish_hextunnel_command() {
+publish_nexora_tunnel_command() {
   local commit="$1" version="${2:-}"
-  [[ "$commit" =~ ^[0-9a-fA-F]{40}$ ]] || fail 'commit Hex Tunnel inválido.'
-  export HEXTUNNEL_SOURCE_REPOSITORY="https://github.com/${HEX_REPOSITORY}.git"
+  [[ "$commit" =~ ^[0-9a-fA-F]{40}$ ]] || fail 'commit Nexora Tunnel inválido.'
+  export NEXORA_TUNNEL_SOURCE_REPOSITORY="https://github.com/${NEXORA_REPOSITORY}.git"
   if [[ -n "$version" ]]; then
-    bash /opt/ghostdeveloper-license-server/current/scripts/publish-hextunnel-release.sh "$commit" "$version"
+    bash /opt/ghostdeveloper-license-server/current/scripts/publish-nexora-tunnel-release.sh "$commit" "$version"
   else
-    bash /opt/ghostdeveloper-license-server/current/scripts/publish-hextunnel-release.sh "$commit"
+    bash /opt/ghostdeveloper-license-server/current/scripts/publish-nexora-tunnel-release.sh "$commit"
   fi
 }
 
@@ -223,7 +223,7 @@ rollback_server_command() {
 release_all_command() {
   local commit="$1" version="${2:-}" server_ref="${3:-$SERVER_REF}" bot_ref="${4:-$BOT_REF}"
   deploy_server_command "$server_ref"
-  publish_hextunnel_command "$commit" "$version"
+  publish_nexora_tunnel_command "$commit" "$version"
   deploy_bot_command "$bot_ref"
   smoke_command
   status_command
@@ -239,7 +239,7 @@ menu_command() {
 ============================================================
  1) Estado          6) Actualizar servidor
  2) Smoke test      7) Actualizar TeleBotGen
- 3) Releases        8) Publicar Hex Tunnel
+ 3) Releases        8) Publicar Nexora Tunnel
  4) Activar versión 9) Actualizar todo
  5) Generar key    10) Rollback servidor
  0) Salir
@@ -249,13 +249,13 @@ EOF
     case "$option" in
       1) status_command ;;
       2) smoke_command || true ;;
-      3) releases_command hextunnel ;;
-      4) read -r -p 'Versión: ' value; activate_command hextunnel "$value" ;;
+      3) releases_command nexora-tunnel ;;
+      4) read -r -p 'Versión: ' value; activate_command nexora-tunnel "$value" ;;
       5) read -r -p 'Minutos [240]: ' value; create_key_command "${value:-240}" ;;
       6) deploy_server_command "$SERVER_REF" ;;
       7) deploy_bot_command "$BOT_REF" ;;
-      8) read -r -p 'Commit Hex Tunnel: ' value; read -r -p 'Versión opcional: ' version; publish_hextunnel_command "$value" "$version" ;;
-      9) read -r -p 'Commit Hex Tunnel: ' value; read -r -p 'Versión opcional: ' version; release_all_command "$value" "$version" ;;
+      8) read -r -p 'Commit Nexora Tunnel: ' value; read -r -p 'Versión opcional: ' version; publish_nexora_tunnel_command "$value" "$version" ;;
+      9) read -r -p 'Commit Nexora Tunnel: ' value; read -r -p 'Versión opcional: ' version; release_all_command "$value" "$version" ;;
       10) rollback_server_command ;;
       0) return ;;
       *) echo 'Opción inválida.' ;;
@@ -271,7 +271,7 @@ main() {
   case "${1:-menu}" in
     status) status_command ;;
     smoke) smoke_command ;;
-    releases) releases_command "${2:-hextunnel}" ;;
+    releases) releases_command "${2:-nexora-tunnel}" ;;
     activate) activate_command "${2:-}" "${3:-}" ;;
     create-key) create_key_command "${2:-240}" "${3:-}" "${4:-}" ;;
     license) license_command "${2:-}" ;;
@@ -279,7 +279,7 @@ main() {
     deploy-server) deploy_server_command "${2:-$SERVER_REF}" ;;
     rollback-server) rollback_server_command ;;
     deploy-bot) deploy_bot_command "${2:-$BOT_REF}" ;;
-    publish-hextunnel) publish_hextunnel_command "${2:-}" "${3:-}" ;;
+    publish-nexora-tunnel) publish_nexora_tunnel_command "${2:-}" "${3:-}" ;;
     release-all) release_all_command "${2:-}" "${3:-}" "${4:-$SERVER_REF}" "${5:-$BOT_REF}" ;;
     menu) menu_command ;;
     help|--help|-h) usage ;;

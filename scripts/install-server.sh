@@ -78,7 +78,7 @@ fi
 openssl pkey \
   -in "$SECRET_DIR/license-private.pem" \
   -pubout \
-  -out "$PUBLIC_DIR/hextunnel-license-public.pem"
+  -out "$PUBLIC_DIR/nexora-tunnel-license-public.pem"
 
 chown root:"$SERVICE_GROUP" \
   "$SECRET_DIR/admin-token" \
@@ -88,8 +88,8 @@ chmod 0640 \
   "$SECRET_DIR/admin-token" \
   "$SECRET_DIR/key-hmac-secret" \
   "$SECRET_DIR/license-private.pem"
-chown root:root "$PUBLIC_DIR/hextunnel-license-public.pem"
-chmod 0644 "$PUBLIC_DIR/hextunnel-license-public.pem"
+chown root:root "$PUBLIC_DIR/nexora-tunnel-license-public.pem"
+chmod 0644 "$PUBLIC_DIR/nexora-tunnel-license-public.pem"
 
 if [[ ! -f "$ENV_FILE" ]]; then
   cat > "$ENV_FILE" <<'ENVEOF'
@@ -98,7 +98,7 @@ GHOST_LICENSE_DATABASE_URL=sqlite:////var/lib/ghostdeveloper-license/license.db
 GHOST_LICENSE_ADMIN_TOKEN_FILE=/etc/ghostdeveloper-license/secrets/admin-token
 GHOST_LICENSE_HMAC_SECRET_FILE=/etc/ghostdeveloper-license/secrets/key-hmac-secret
 GHOST_LICENSE_PRIVATE_KEY_FILE=/etc/ghostdeveloper-license/secrets/license-private.pem
-GHOST_LICENSE_PUBLIC_KEY_FILE=/var/www/ghostdeveloper/.well-known/hextunnel-license-public.pem
+GHOST_LICENSE_PUBLIC_KEY_FILE=/var/www/ghostdeveloper/.well-known/nexora-tunnel-license-public.pem
 GHOST_LICENSE_RELEASE_ROOT=/var/lib/ghostdeveloper-license/releases
 GHOST_LICENSE_DOWNLOAD_BASE_URL=https://ghostdeveloperdownloads.duckdns.org
 GHOST_LICENSE_PUBLIC_INSTALL_URL=https://ghostdeveloper.duckdns.org/install.sh
@@ -196,13 +196,12 @@ if [[ -n "$PREVIOUS_TARGET" && -d "$PREVIOUS_TARGET" ]]; then
   atomic_link "$PREVIOUS_TARGET" "$PREVIOUS_LINK"
 fi
 
-PUBLIC_KEY_SHA256="$(sha256sum "$PUBLIC_DIR/hextunnel-license-public.pem" | awk '{print $1}')"
+PUBLIC_KEY_SHA256="$(sha256sum "$PUBLIC_DIR/nexora-tunnel-license-public.pem" | awk '{print $1}')"
 INSTALLER_TMP="$(mktemp /tmp/ghostdeveloper-install.XXXXXX)"
 sed -E \
   "s#^PUBLIC_KEY_SHA256=.*#PUBLIC_KEY_SHA256=\"$PUBLIC_KEY_SHA256\"#" \
   "$APP_DIR/public/install.sh" > "$INSTALLER_TMP"
 bash -n "$INSTALLER_TMP"
-install -o root -g root -m 0644 "$APP_DIR/public/index.html" "$WEB_ROOT/index.html"
 install -o root -g root -m 0755 "$INSTALLER_TMP" "$WEB_ROOT/install.sh"
 rm -f "$INSTALLER_TMP"
 
@@ -226,7 +225,6 @@ Actualización completada y validada.
 Release activa: $APP_DIR
 Release anterior: ${PREVIOUS_TARGET:-ninguna}
 API interna: http://127.0.0.1:8080/health
-Página pública: https://ghostdeveloper.duckdns.org/
 Instalador público: https://ghostdeveloper.duckdns.org/install.sh
 Control operativo: sudo ghostctl
 EOF2

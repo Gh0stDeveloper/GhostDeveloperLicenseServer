@@ -56,7 +56,7 @@ bash -n "$INSTALLER"
 grep -Fq 'amd64|x86_64|arm64|aarch64' "$INSTALLER"
 EXPECTED_PUBLIC_SHA="$(sed -nE 's/^PUBLIC_KEY_SHA256="?([0-9a-fA-F]{64})"?$/\1/p' "$INSTALLER" | head -n1 | tr 'A-F' 'a-f')"
 [[ "$EXPECTED_PUBLIC_SHA" =~ ^[0-9a-f]{64}$ ]] || fail 'el bootstrap no contiene un SHA-256 público válido.'
-curl -fsS --retry 2 "$KEYS_BASE/.well-known/hextunnel-license-public.pem" -o "$PUBLIC_KEY"
+curl -fsS --retry 2 "$KEYS_BASE/.well-known/nexora-tunnel-license-public.pem" -o "$PUBLIC_KEY"
 ACTUAL_PUBLIC_SHA="$(sha256sum "$PUBLIC_KEY" | awk '{print tolower($1)}')"
 [[ "$ACTUAL_PUBLIC_SHA" == "$EXPECTED_PUBLIC_SHA" ]] || fail 'la clave pública desplegada no coincide con el bootstrap.'
 openssl pkey -pubin -in "$PUBLIC_KEY" -noout >/dev/null
@@ -71,7 +71,7 @@ INVALID_REQUEST="$(jq -n \
   --arg ip "$RUNNER_IP" \
   --arg nonce "$INVALID_NONCE" \
   --argjson timestamp "$(date -u +%s)" \
-  '{key:$key,ip:$ip,nonce:$nonce,timestamp:$timestamp,product:"hextunnel",action:"install"}')"
+  '{key:$key,ip:$ip,nonce:$nonce,timestamp:$timestamp,product:"nexora-tunnel",action:"install"}')"
 INVALID_BODY="$(mktemp /tmp/ghost-invalid.XXXXXX)"
 INVALID_STATUS="$(curl -sS --connect-timeout 8 --max-time 25 \
   -H 'Content-Type: application/json' --data-binary "$INVALID_REQUEST" \
@@ -101,7 +101,7 @@ REQUEST="$(jq -n \
   --arg ip "$RUNNER_IP" \
   --arg nonce "$NONCE" \
   --argjson timestamp "$(date -u +%s)" \
-  '{key:$key,ip:$ip,nonce:$nonce,timestamp:$timestamp,product:"hextunnel",action:"install"}')"
+  '{key:$key,ip:$ip,nonce:$nonce,timestamp:$timestamp,product:"nexora-tunnel",action:"install"}')"
 AUTH="$(curl -fsS --retry 2 --connect-timeout 8 --max-time 30 \
   -H 'Content-Type: application/json' --data-binary "$REQUEST" \
   "$KEYS_BASE/api/v1/install/authorize")"
@@ -134,21 +134,21 @@ printf '%s' "$SIGNATURE" | base64 -d > "$SIGNATURE_FILE"
 openssl dgst -sha256 -verify "$PUBLIC_KEY" -signature "$SIGNATURE_FILE" "$PAYLOAD_FILE" >/dev/null
 
 log "Descargando y verificando el paquete real $VERSION."
-PACKAGE="$(mktemp /tmp/hextunnel-live.XXXXXX.tar.gz)"
+PACKAGE="$(mktemp /tmp/nexora-tunnel-live.XXXXXX.tar.gz)"
 curl -fsSL --retry 2 --connect-timeout 8 --max-time 300 "$DOWNLOAD_URL" -o "$PACKAGE"
 [[ "$(sha256sum "$PACKAGE" | awk '{print tolower($1)}')" == "$PACKAGE_SHA" ]] \
   || fail 'el paquete descargado no coincide con el SHA-256 autorizado.'
-tar -tzf "$PACKAGE" | grep -Eq '(^|/)bin/hextunnel-private-install$'
+tar -tzf "$PACKAGE" | grep -Eq '(^|/)bin/nexora-tunnel-private-install$'
 REUSE_STATUS="$(curl -sS --connect-timeout 8 --max-time 20 -o /dev/null -w '%{http_code}' "$DOWNLOAD_URL")"
 [[ "$REUSE_STATUS" == 404 ]] || fail "el enlace de un solo uso pudo reutilizarse: HTTP $REUSE_STATUS"
 
 log 'Renovando y verificando el lease firmado.'
 LEASE_REQUEST="$(jq -n --arg token "$ACTIVATION_TOKEN" --arg ip "$RUNNER_IP" \
-  '{activation_token:$token,ip:$ip,product:"hextunnel"}')"
+  '{activation_token:$token,ip:$ip,product:"nexora-tunnel"}')"
 LEASE="$(curl -fsS --retry 2 --connect-timeout 8 --max-time 30 \
   -H 'Content-Type: application/json' --data-binary "$LEASE_REQUEST" \
   "$KEYS_BASE/api/v1/licenses/lease")"
-jq -e --arg ip "$RUNNER_IP" '.status == "active" and .subject == $ip and .product == "hextunnel"' \
+jq -e --arg ip "$RUNNER_IP" '.status == "active" and .subject == $ip and .product == "nexora-tunnel"' \
   <<< "$LEASE" >/dev/null
 LEASE_PAYLOAD="$(mktemp /tmp/ghost-lease-payload.XXXXXX)"
 LEASE_SIGNATURE="$(mktemp /tmp/ghost-lease-signature.XXXXXX)"
@@ -166,7 +166,7 @@ UPGRADE_NONCE="$(openssl rand -hex 24)"
 UPGRADE_REQUEST="$(jq -n \
   --arg key "$KEY" --arg ip "$RUNNER_IP" --arg nonce "$UPGRADE_NONCE" \
   --argjson timestamp "$(date -u +%s)" \
-  '{key:$key,ip:$ip,nonce:$nonce,timestamp:$timestamp,product:"hextunnel",action:"upgrade"}')"
+  '{key:$key,ip:$ip,nonce:$nonce,timestamp:$timestamp,product:"nexora-tunnel",action:"upgrade"}')"
 UPGRADE="$(curl -fsS --retry 2 --connect-timeout 8 --max-time 30 \
   -H 'Content-Type: application/json' --data-binary "$UPGRADE_REQUEST" \
   "$KEYS_BASE/api/v1/install/authorize")"
