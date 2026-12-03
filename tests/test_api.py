@@ -73,7 +73,7 @@ def test_health_and_admin_authentication(test_environment: dict) -> None:
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["status"] == "online"
-    assert health.json()["version"] == "0.3.0"
+    assert health.json()["version"] == "0.3.3"
 
     unauthorized = client.get("/api/v1/admin/licenses")
     assert unauthorized.status_code == 401
