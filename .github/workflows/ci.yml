@@ -50,7 +50,7 @@ jobs:
           bash -n public/install.sh
           for script in scripts/*.sh; do bash -n "$script"; done
 
-          require_text app/__init__.py '__version__ = "0.3.0"' 'API version'
+          require_text app/__init__.py '__version__ = "0.3.3"' 'API version'
           require_text public/install.sh 'https://ghostdeveloperkeys.duckdns.org/api/v1/install/authorize' 'authorization endpoint'
           require_text public/install.sh '804f9b029d39dd9c9ba4246bcecf3cd9963a5555491f7da8dfc3cc6d24f6ec3e' 'pinned public key hash'
           require_text public/install.sh 'amd64|x86_64|arm64|aarch64' 'architecture matrix'
